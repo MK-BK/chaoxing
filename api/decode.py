@@ -228,19 +228,21 @@ def _process_attachment_cards(cards: List[Dict[str, Any]]) -> List[Dict[str, Any
         处理后的任务列表
     """
     job_list = []
+
+    
     
     for index, card in enumerate(cards):
         # 跳过已通过的任务
-        if card.get("isPassed", False):
-            continue
+        # if card.get("isPassed", False):
+        #     continue
 
         # 处理无job字段的特殊任务
-        if card.get("job") is None:
-            # 尝试识别阅读任务
-            read_job = _process_read_task(card)
-            if read_job:
-                job_list.append(read_job)
-            continue
+        # if card.get("job") is None:
+        #     # 尝试识别阅读任务
+        #     read_job = _process_read_task(card)
+        #     if read_job:
+        #         job_list.append(read_job)
+        #     continue
 
         # 一开始就把超星api的屎山处理掉，不要用一个屎山行为掩盖另一个屎山 (指根据otherInfo中是否有courseId决定url拼接方式😂)
         # 清理otherInfo字段中的无效参数，这里优化了一下(保留了作者原来的注释TAT）
@@ -276,14 +278,14 @@ def _process_attachment_cards(cards: List[Dict[str, Any]]) -> List[Dict[str, Any
             video_job = _process_video_task(card)
             if video_job:
                 job_list.append(video_job)
-        elif card_type == "document":
-            doc_job = _process_document_task(card)
-            if doc_job:
-                job_list.append(doc_job)
-        elif card_type == "workid":
-            work_job = _process_work_task(card)
-            if work_job:
-                job_list.append(work_job)
+        # elif card_type == "document":
+        #     doc_job = _process_document_task(card)
+        #     if doc_job:
+        #         job_list.append(doc_job)
+        # elif card_type == "workid":
+        #     work_job = _process_work_task(card)
+        #     if work_job:
+        #         job_list.append(work_job)
         else:
             logger.warning(f"Unknown card type: {card_type}")
             logger.warning(card)

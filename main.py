@@ -208,6 +208,7 @@ def init_chaoxing(common_config, tiku_config):
 def process_job(chaoxing: Chaoxing, course: dict, job: dict, job_info: dict, speed: float) -> StudyResult:
     """处理单个任务点"""
     # 视频任务
+
     if job["type"] == "video":
         logger.trace(f"识别到视频任务, 任务章节: {course['title']} 任务ID: {job['jobid']}")
         # 超星的接口没有返回当前任务是否为Audio音频任务
@@ -223,50 +224,50 @@ def process_job(chaoxing: Chaoxing, course: dict, job: dict, job_info: dict, spe
                 f"出现异常任务 -> 任务章节: {course['title']} 任务ID: {job['jobid']}, 已跳过"
             )
         return video_result
-    # 文档任务
-    elif job["type"] == "document":
-        logger.trace(f"识别到文档任务, 任务章节: {course['title']} 任务ID: {job['jobid']}")
-        return chaoxing.study_document(course, job)
-    # 测验任务
-    elif job["type"] == "workid":
-        logger.trace(f"识别到章节检测任务, 任务章节: {course['title']}")
-        return chaoxing.study_work(course, job, job_info)
-    # 阅读任务
-    elif job["type"] == "read":
-        logger.trace(f"识别到阅读任务, 任务章节: {course['title']}")
-        return chaoxing.study_read(course, job, job_info)
-    # 直播任务
-    elif job["type"] == "live":
-        logger.trace(f"识别到直播任务, 任务章节: {course['title']} 任务ID: {job['jobid']}")
-        try:
-            # 准备直播所需参数
-            defaults = {
-                "userid": chaoxing.get_uid(),
-                "clazzId": course.get("clazzId"),
-                "knowledgeid": job_info.get("knowledgeid")
-            }
+    # # 文档任务
+    # elif job["type"] == "document":
+    #     logger.trace(f"识别到文档任务, 任务章节: {course['title']} 任务ID: {job['jobid']}")
+    #     return chaoxing.study_document(course, job)
+    # # 测验任务
+    # elif job["type"] == "workid":
+    #     logger.trace(f"识别到章节检测任务, 任务章节: {course['title']}")
+    #     return chaoxing.study_work(course, job, job_info)
+    # # 阅读任务
+    # elif job["type"] == "read":
+    #     logger.trace(f"识别到阅读任务, 任务章节: {course['title']}")
+    #     return chaoxing.study_read(course, job, job_info)
+    # # 直播任务
+    # elif job["type"] == "live":
+    #     logger.trace(f"识别到直播任务, 任务章节: {course['title']} 任务ID: {job['jobid']}")
+    #     try:
+    #         # 准备直播所需参数
+    #         defaults = {
+    #             "userid": chaoxing.get_uid(),
+    #             "clazzId": course.get("clazzId"),
+    #             "knowledgeid": job_info.get("knowledgeid")
+    #         }
             
-            # 创建直播对象
-            live = Live(
-                attachment=job,
-                defaults=defaults,
-                course_id=course.get("courseId")
-            )
+    #         # 创建直播对象
+    #         live = Live(
+    #             attachment=job,
+    #             defaults=defaults,
+    #             course_id=course.get("courseId")
+    #         )
             
-            # 启动直播处理线程
-            thread = threading.Thread(
-                target=LiveProcessor.run_live,
-                args=(live, speed),
-                daemon=True
-            )
-            thread.start()
-            thread.join()  # 等待直播处理完成
-            return StudyResult.SUCCESS
-        except Exception as e:
-            logger.error(f"处理直播任务时出错: {str(e)}")
-            return StudyResult.ERROR
+    #         # 启动直播处理线程
+    #         thread = threading.Thread(
+    #             target=LiveProcessor.run_live,
+    #             args=(live, speed),
+    #             daemon=True
+    #         )
+    #         thread.start()
+    #         thread.join()  # 等待直播处理完成
+    #         return StudyResult.SUCCESS
+    #     except Exception as e:
+    #         logger.error(f"处理直播任务时出错: {str(e)}")
+    #         return StudyResult.ERROR
 
-    logger.error(f"未知任务类型: {job['type']}")
+    # logger.error(f"未知任务类型: {job['type']}")
     return StudyResult.ERROR
 
 
@@ -378,9 +379,9 @@ class JobProcessor:
 def process_chapter(chaoxing: Chaoxing, course:dict[str, Any], point:dict[str, Any], speed:float) -> ChapterResult:
     """处理单个章节"""
     logger.info(f'当前章节: {point["title"]}')
-    if point["has_finished"]:
-        logger.info(f'章节：{point["title"]} 已完成所有任务点')
-        return ChapterResult.SUCCESS
+    # if point["has_finished"]:
+    #     logger.info(f'章节：{point["title"]} 已完成所有任务点')
+    #     return ChapterResult.SUCCESS
     
     # 随机等待，避免请求过快
     chaoxing.rate_limiter.limit_rate(random_time=True,random_min=0, random_max=0.2)
